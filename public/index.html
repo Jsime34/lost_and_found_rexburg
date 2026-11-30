@@ -5,8 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rexburg Lost &amp; Found</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet (map). "integrity" makes the browser refuse the file if unpkg ever serves
+         something different from the real Leaflet 1.9.4, so nobody can slip code into our page. -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
     <style>
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .item-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -73,23 +84,27 @@
                     </div>
                 </div>
 
-            <div class="hero-card hero-photo">
-                <img
-                    src="rexburg-campus-hero.png"
-                    alt="A sunny campus walkway in Rexburg with Idaho hills in the distance"
-                >
+                <div class="hero-card hero-photo">
+                    <img
+                        src="rexburg-campus-hero.jpg"
+                        alt="A sunny campus walkway in Rexburg with Idaho hills in the distance"
+                    >
 
-                <div class="hero-photo-content">
-                    <div class="big-icon">🔑</div>
+                    <div class="hero-photo-content">
+                        <div class="big-icon">🔑</div>
 
-                    <h3>Found something?</h3>
+                        <h3>Found something?</h3>
 
-                    <p>
-                        Turn the item in at Campus Lost &amp; Found. Employees will
-                        record it so its owner can find it.
-                    </p>
+                        <p>
+                            Turn the item in at Campus Lost &amp; Found. Employees will
+                            record it so its owner can find it.
+                        </p>
+                    </div>
                 </div>
+
             </div>
+            <!-- END HERO. (This closing tag was missing, which put the stats and
+                 recent items inside the hero.) -->
 
             <div class="stats">
                 <div class="stat-card">
@@ -260,10 +275,15 @@
                         <div class="form-group">
                             <label for="lostLocation">Where did you lose it?</label>
 
-                            <select id="lostLocation" required>
-                                <option value="">Choose location</option>
-                                <option>Rigby Hall</option>
-                            </select>
+                            <!-- Free text: students can lose things anywhere on campus.
+                                 (Rigby Hall is only where found items are kept.) -->
+                            <input
+                                id="lostLocation"
+                                type="text"
+                                maxlength="100"
+                                placeholder="Example: Taylor Building, 2nd floor"
+                                required
+                            >
                         </div>
 
                     </div>
@@ -505,11 +525,10 @@
 
 
                         <div class="form-group">
-                            <label for="foundLocation">Location Found</label>
+                            <label for="foundLocation">Kept at (lost &amp; found office)</label>
 
                             <select id="foundLocation" required>
-                                <option value="">Choose location</option>
-                                <option>Rigby Hall</option>
+                                <option value="Rigby Hall" selected>Rigby Hall 144</option>
                             </select>
                         </div>
 
