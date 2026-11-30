@@ -11,8 +11,8 @@ For example, if someone lost a blue Hydro Flask water bottle, the employee enter
 
 **Live site:** https://rexburg-lost-and-found.web.app
 
-**Status:** Week 10 of 10 (final demo this week). 5 of the 7 promised features are done
-(Braden's map arrived Nov 18); **photos and removing items** are still missing (§R). This is a 101-level class project, so
+**Status:** Week 10 of 10 (final demo this week). **All 7 promised features are built** (photos
+and removing items were added Nov 30). Left: clean the demo data, full-flow check, rehearse (§R, Jaime). This is a 101-level class project, so
 we use basic web technology (HTML, CSS, JavaScript) and Firebase.
 
 ---
@@ -68,12 +68,12 @@ If you are an AI agent working for one of the team members:
   list; students only see their own claims; only employees change items and record pickups;
   nobody can claim an item that's already picked up
 
-**Not built yet** (see §R), **deadline Fri Nov 20**:
-- **#4 map** and the real locations (Braden)
-- **#7 photos** on the "Record Found Item" form (Trevor). The cards already show a photo when an item has one.
-- **#2 removing items** (and edit / mark as donated), the color dropdown, `status: "available"` on new items (Trevor)
+**Also working now:**
+- **Map** (Braden): the BYU-Idaho Lost and Found in Rigby Hall 144, with hours, items there and "See items here".
+- **Photos** (Nov 30): employees can add a photo when recording an item; it's shrunk before saving.
+- **All Items** panel (Nov 30): employees see every item and can **Remove** it or **Mark as donated**.
 
-If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 21–22).
+**Not built:** editing an item after it's saved (nice to have).
 
 **History:**
 - **Sep 23–30:** plan written, then simplified to HTML/CSS/JS + Firebase.
@@ -96,6 +96,12 @@ If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 
   - **Header:** it fits the 6-button menu on laptops.
   - **Leaflet:** loads with integrity hashes, and the map popup's button is found reliably.
   - **Forms:** "Where did you lose it?" is a text box again (not just "Rigby Hall"); the employee form says "Kept at: Rigby Hall 144".
+- **Nov 30:** photos + remove items (Trevor's tasks, taken over by Jaime):
+  - photo picker with preview, shrunk before saving (`js/admin-items.js`), and the rules limit photo size
+  - **All Items** panel: Remove, Mark as donated / available
+  - color dropdown, `status: "available"` on new items
+  - sample items dated a few days ago
+- **Nov 30:** employee accounts: `users` collection created for Jaime, Evan and Trevor (both of his Google accounts).
 
 **The code is one page.** `index.html` has sections that the nav buttons show and hide, and
 `script.js` holds the code. This replaced the earlier idea of separate HTML pages.
@@ -158,21 +164,21 @@ If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 
 - [x] First version of `firestore.rules`, written with Jaime in pull request #3.
 - [x] "Add sample items" button.
 
-**Deadline Fri Nov 20** (the first two are features we promised in our submission)
-- [ ] **Promised feature #7:** photo on the "Record Found Item" form:
-  - shrink it in the browser to about 400 px wide (JPEG, using a canvas)
-  - save it as the item's `photo` field (see §7 for why not Firebase Storage). Evan's cards already show it.
-- [ ] **Promised feature #2:** employee list of all items (new panel), with buttons:
-  - **Remove**, which also deletes its `itemSecrets` document, in one batch
-  - **Mark as donated**, which sets `status: "donated"` (search already hides donated items)
-  - **Edit** (nice to have)
-- [ ] New items get `status: "available"`.
-- [ ] "Record Found Item" form:
-  - [x] add a **Brand** field. (Small fix: it's inside the Color `form-group`; give it its own `<div class="form-group">` so it has normal spacing.)
-  - [ ] change **Color** to a dropdown with a fixed list (use the same colors as Evan's color filter, including Silver)
+**Deadline Fri Nov 20** (the first two are features we promised in our submission). Not pushed by then, so **taken over and done by Jaime on Nov 30**:
+- [x] **Promised feature #7:** photo on the "Record Found Item" form, with a preview:
+  - shrunk in the browser to at most 600 px (JPEG, using a canvas) in `js/admin-items.js`
+  - saved as the item's `photo` field (see §7 for why not Firebase Storage); the rules limit its size. Evan's cards show it.
+- [x] **Promised feature #2:** employee **All Items** panel (every item, including picked-up and donated), with buttons:
+  - **Remove**, which also deletes its `itemSecrets` document, in one batch (warns if the item has open claims)
+  - **Mark as donated** / **Mark as available** (search hides donated items)
+  - **Edit** (nice to have): not done
+- [x] New items (and the sample items) get `status: "available"`. Sample items are now dated a few days ago, so the demo never says "hold period over".
+- [x] "Record Found Item" form:
+  - [x] add a **Brand** field, now with its own spacing
+  - [x] **Color** is a dropdown with the same colors as Evan's color filter
 - [ ] Review the rules changes in Jaime's pickups pull request.
 
-**Others wait on you for:** photos and remove items, for the demo. Not pushed by Fri Nov 20 → Jaime takes them over.
+**Others wait on you for:** nothing.
 **You wait on:** nothing.
 
 ### Braden: design, locations & map
@@ -222,7 +228,7 @@ If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 
 - [x] `js/time.js` time-counter helpers (taken over from Braden, Oct 28).
 
 **Week 3–5**
-- [ ] (human) Create an employee account for each teammate: Authentication → Add user, plus a `users/{uid}` document with `role: "admin"` (steps in `docs/DATA.md`).
+- [x] (human) Employee accounts: `users/{uid}` documents with `role: "admin"` for Jaime, Evan and Trevor (Nov 30). **Braden** still has to sign in with Google once so he can be added.
 - [ ] (human) Protect `main` on GitHub (Settings → Branches): require a pull request with 1 approval.
 - [ ] (human) Share this updated plan with the team and get a 👍 from everyone.
 - [x] Claim popup: a "This is for a friend" checkbox that shows the friend's name and contact fields. Update `docs/DATA.md` and `firestore.rules` for the new fields.
@@ -236,13 +242,13 @@ If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 
 - [x] nginx container (requested for the project): `Dockerfile`, `nginx.conf`, `docker-compose.yml`, `.dockerignore`; run with `docker compose up --build` → http://localhost:8080 (see README).
 
 **Weeks 8–10**
-- [ ] Deploy (`firebase deploy` from `main`) so Evan's Nov 11 work and the security fix go live.
-- [ ] (human) Message Braden and Trevor: deadline Fri Nov 20 for the map, photos and remove items.
-- [ ] If they're not pushed by Fri Nov 20: take them over on Nov 21–22.
-- [ ] (human) Full-flow check with the team + mini user test with 3 friends on their phones (Mon–Tue Nov 23–24, §5). Write down what confuses them.
-- [ ] Fix the top 2–3 problems from the test (Wed Nov 25).
+- [x] (human) Message Braden and Trevor about the Nov 20 deadline.
+- [x] Take over what wasn't pushed: photos and remove items (Nov 30).
+- [ ] Deploy (`firebase deploy` from `main`) so the review fixes, photos and remove items go live.
+- [ ] (human) Clean the live data: delete the 4 old-format items and the test claims, click **Add sample items** (6 items at Rigby Hall), then add 2–3 real-looking items **with photos**.
+- [ ] (human) Full-flow check with the team on the live site (§5): employee adds an item with a photo → student finds it → requests it for a friend → employee approves → records the pickup → it shows in the pickup log and disappears from search.
 - [ ] Optional: a short privacy note in the footer (what we store: Google name and email, claims, pickups).
-- [ ] Demo prep: clean the live data (replace the 4 old-format test items with a few real-looking ones with photos; delete test claims), write the demo script, rehearse.
+- [ ] (human) Demo prep: write the demo script and rehearse once.
 
 **Others wait on you for:** the deploy.
 **You wait on:** Braden (map) and Trevor (photos, remove items) until Fri Nov 20.
@@ -262,12 +268,12 @@ who took an item home. This app:
 | # | Feature (from our submission) | Owner | Status |
 |---|---|---|---|
 | 1 | Search and filter by type, color, brand and location | Evan | ✅ Done (text, brand, category, color, location, sort) |
-| 2 | Employees can add and remove items | Trevor | 🟡 Adding works (with brand); **removing items to do (deadline Fri Nov 20)** |
+| 2 | Employees can add and remove items | Trevor → Jaime | ✅ Done: Record Found Item + All Items (Remove, Mark as donated) |
 | 3 | Time counter: how long an item has been there, and days left before it's donated | Jaime (helpers) + Evan (cards) | ✅ Done |
 | 4 | Map of lost & found locations | Braden | ✅ Done (Rigby Hall 144 marker, location card, "See items here") |
 | 5 | Request an item for a friend | Jaime | ✅ Done |
 | 6 | Record of who picked the item up | Jaime | ✅ Done: Record Pickup + Pickup Log |
-| 7 | Post a picture of each item | Trevor | 🟡 Cards show photos; **adding a photo to an item to do (deadline Fri Nov 20)** |
+| 7 | Post a picture of each item | Trevor → Jaime | ✅ Done: photo picker (shrunk before saving), shown on cards |
 | + | Lost reports (students describe what they lost) | Evan | ✅ Done |
 | + | Private details only employees see, shown next to claims | Jaime | ✅ Done |
 

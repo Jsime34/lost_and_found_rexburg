@@ -45,9 +45,13 @@ import { timeCounterText } from "./js/time.js";
 import { LOCATIONS, getLocationHoldDays } from "./js/locations.js";
 import { initLocationMap } from "./js/map.js";
 
+// Employee tools for items: photos, remove, mark as donated.
+import { shrinkPhoto, removeItem, setItemStatus } from "./js/admin-items.js";
+
 
 // Public data (everyone). Filled in by loadEverything().
-let foundItems = [];
+let allItems = [];      // every item, including picked-up and donated (employee list)
+let foundItems = [];    // items still in the lost & found (what students search)
 
 // Employee-only data. Filled in by loadEmployeeData() after an employee logs in.
 let lostReports = [];
@@ -71,13 +75,15 @@ let currentEmployee = null;
 
 // Only used by the "Add sample items" button on the Employee page,
 // which appears while the database has no items yet.
+// daysAgo = how many days ago it was found, so the samples always look recent
+// (fixed dates would soon say "hold period over").
 const sampleItems = [
     {
         name: "Black Backpack",
         category: "Bags",
         color: "Black",
         location: "Rigby Hall",
-        foundOn: "2026-09-29",
+        daysAgo: 3,
         description: "Black backpack found near the second-floor study area.",
         privateDetails: "Contains a Dell laptop with a Star Wars sticker.",
         icon: "🎒"
@@ -88,7 +94,7 @@ const sampleItems = [
         category: "Electronics",
         color: "White",
         location: "Rigby Hall",
-        foundOn: "2026-09-30",
+        daysAgo: 1,
         description: "Wireless earbuds found near the basketball courts.",
         privateDetails: "Case has initials written underneath.",
         icon: "🎧"
@@ -99,7 +105,7 @@ const sampleItems = [
         category: "Keys",
         color: "Black",
         location: "Rigby Hall",
-        foundOn: "2026-09-30",
+        daysAgo: 2,
         description: "Set of vehicle keys found near the food court.",
         privateDetails: "Specific vehicle manufacturer and unique keychain.",
         icon: "🔑"
@@ -110,7 +116,7 @@ const sampleItems = [
         category: "Other",
         color: "Blue",
         location: "Rigby Hall",
-        foundOn: "2026-09-28",
+        daysAgo: 6,
         description: "Blue insulated water bottle found in a classroom.",
         privateDetails: "Several specific stickers are attached.",
         icon: "🥤"
@@ -121,7 +127,7 @@ const sampleItems = [
         category: "Clothing",
         color: "Gray",
         location: "Rigby Hall",
-        foundOn: "2026-09-27",
+        daysAgo: 9,
         description: "Gray hoodie found on a chair near the entrance.",
         privateDetails: "Specific university logo and size.",
         icon: "👕"
@@ -132,7 +138,7 @@ const sampleItems = [
         category: "Electronics",
         color: "Black",
         location: "Rigby Hall",
-        foundOn: "2026-09-30",
+        daysAgo: 0,
         description: "Black smartphone found in a classroom.",
         privateDetails: "Cracked corner and unique lock-screen image.",
         icon: "📱"
@@ -269,14 +275,16 @@ async function loadFoundItems() {
     // Load without orderBy so records missing foundAt do not disappear from
     // the query. Sort locally and normalize records added by older versions
     // of the project.
-    foundItems = (await loadCollection("items"))
+    allItems = (await loadCollection("items"))
         .map(normalizeItem)
-        .filter(function(item) {
-            return item.status !== "picked_up" && item.status !== "donated";
-        })
         .sort(function(first, second) {
             return dateToMillis(second.foundAt) - dateToMillis(first.foundAt);
         });
+
+    // Students only see items that are still in the lost & found.
+    foundItems = allItems.filter(function(item) {
+        return item.status !== "picked_up" && item.status !== "donated";
+    });
 
     loadFiltersFromUrl();
     filterItems();
@@ -286,6 +294,8 @@ async function loadFoundItems() {
     updateStats();
 
     updateSampleDataBox();
+
+    displayAllItems();
 }
 
 
@@ -316,6 +326,9 @@ async function loadClaims() {
     claims = await loadCollection("claims", "createdAt");
 
     displayClaims();
+
+    // The item list shows how many open claims each item has.
+    displayAllItems();
 }
 
 
@@ -1153,6 +1166,53 @@ async function saveItemWithSecret(publicItem, privateDetails) {
 const foundForm =
     document.getElementById("foundForm");
 
+const foundPhoto =
+    document.getElementById("foundPhoto");
+
+const foundPhotoPreview =
+    document.getElementById("foundPhotoPreview");
+
+// The shrunk photo, ready to save (a JPEG "data URL"), or "" for no photo.
+let pendingPhoto = "";
+
+
+function clearPhoto() {
+
+    pendingPhoto = "";
+    foundPhoto.value = "";
+    foundPhotoPreview.removeAttribute("src");
+    foundPhotoPreview.classList.add("hidden");
+}
+
+
+// When the employee picks a photo: shrink it right away and show a preview.
+foundPhoto.addEventListener(
+    "change",
+    async function() {
+
+        const file = foundPhoto.files[0];
+
+        if (!file) {
+            clearPhoto();
+            return;
+        }
+
+        try {
+
+            pendingPhoto = await shrinkPhoto(file);
+
+            foundPhotoPreview.src = pendingPhoto;
+            foundPhotoPreview.classList.remove("hidden");
+
+        } catch (error) {
+
+            console.error(error);
+            clearPhoto();
+            alert(error.message);
+        }
+    }
+);
+
 
 foundForm.addEventListener(
     "submit",
@@ -1201,9 +1261,17 @@ foundForm.addEventListener(
                 ).value,
 
             icon:
-                getIcon(category)
+                getIcon(category),
+
+            // New items are in the lost & found. Later: "picked_up" or "donated".
+            status: "available"
 
         };
+
+        // Only add a photo field when there is a photo (cards show the emoji otherwise).
+        if (pendingPhoto) {
+            newItem.photo = pendingPhoto;
+        }
 
 
         // Private part: only employees can see this (see firestore.rules).
@@ -1224,6 +1292,7 @@ foundForm.addEventListener(
             await saveItemWithSecret(newItem, privateDetails);
 
             foundForm.reset();
+            clearPhoto();
 
             await loadFoundItems();
 
@@ -1258,11 +1327,11 @@ const sampleDataBtn =
     document.getElementById("sampleDataBtn");
 
 
-// Only show the button while there are no items, so nobody adds the
+// Only show the button while there are no items at all, so nobody adds the
 // samples twice.
 function updateSampleDataBox() {
 
-    if (foundItems.length === 0) {
+    if (allItems.length === 0) {
         sampleDataBox.classList.remove("hidden");
     } else {
         sampleDataBox.classList.add("hidden");
@@ -1281,14 +1350,18 @@ sampleDataBtn.addEventListener(
 
             for (const sample of sampleItems) {
 
+                const foundDate =
+                    new Date(Date.now() - sample.daysAgo * 24 * 60 * 60 * 1000);
+
                 const publicItem = {
                     name: sample.name,
                     category: sample.category,
                     color: sample.color,
                     location: sample.location,
-                    foundAt: Timestamp.fromDate(new Date(sample.foundOn + "T12:00:00")),
+                    foundAt: Timestamp.fromDate(foundDate),
                     description: sample.description,
-                    icon: sample.icon
+                    icon: sample.icon,
+                    status: "available"
                 };
 
                 await saveItemWithSecret(publicItem, sample.privateDetails);
@@ -1448,6 +1521,183 @@ function displayLostReports() {
         });
 
 }
+
+
+// ==========================================
+// ALL ITEMS FOR EMPLOYEES
+// ==========================================
+
+// Every item (including picked-up and donated ones), with buttons to
+// remove it or mark it as donated. The database work is in js/admin-items.js.
+
+const ITEM_STATUS_LABELS = {
+    available: "Available",
+    picked_up: "Picked up",
+    donated: "Donated"
+};
+
+
+// How many claims for this item still need work (Pending or Approved).
+function openClaimsFor(itemId) {
+
+    return claims.filter(function(claim) {
+        return claim.itemId === itemId &&
+            (claim.status === PENDING || claim.status === APPROVED);
+    }).length;
+}
+
+
+function displayAllItems() {
+
+    const container =
+        document.getElementById("adminItems");
+
+    if (!container) {
+        return;
+    }
+
+
+    if (allItems.length === 0) {
+
+        container.innerHTML = `
+            <p>
+                No items yet.
+            </p>
+        `;
+
+        return;
+    }
+
+
+    // allItems is already sorted newest first.
+    container.innerHTML = allItems.map(function(item) {
+
+        const label = ITEM_STATUS_LABELS[item.status] || item.status;
+
+        const picture = item.photo
+            ? `<img src="${escapeHtml(item.photo)}" alt="">`
+            : escapeHtml(item.icon);
+
+        const openClaims = openClaimsFor(item.id);
+
+        const claimsWarning = openClaims
+            ? `<p class="panel-note">⚠ ${openClaims} open claim${openClaims === 1 ? "" : "s"}</p>`
+            : "";
+
+        let statusButton = "";
+
+        if (item.status === "available") {
+            statusButton = `
+                <button class="secondary-btn" data-action="donate" data-item-id="${escapeHtml(item.id)}">
+                    Mark as donated
+                </button>`;
+        } else if (item.status === "donated") {
+            statusButton = `
+                <button class="secondary-btn" data-action="restore" data-item-id="${escapeHtml(item.id)}">
+                    Mark as available
+                </button>`;
+        }
+
+        return `
+            <div class="report-card admin-item">
+
+                <div class="admin-item-picture">${picture}</div>
+
+                <div class="admin-item-info">
+                    ${statusBadge(label)}
+                    <h4>${escapeHtml(item.name)}</h4>
+                    <p>
+                        ${escapeHtml(item.category)} · ${escapeHtml(item.color)} ·
+                        ${escapeHtml(item.location)} · found ${escapeHtml(formatDate(item.foundAt))}
+                    </p>
+                    ${claimsWarning}
+                </div>
+
+                <div class="action-buttons">
+                    ${statusButton}
+                    <button class="danger-btn" data-action="remove" data-item-id="${escapeHtml(item.id)}">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+
+// One click listener for every button in the list (Remove, Mark as donated,
+// Mark as available), like the claims list.
+document.getElementById("adminItems").addEventListener(
+    "click",
+    async function(event) {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button || !currentEmployee) {
+            return;
+        }
+
+
+        const item =
+            allItems.find(function(i) {
+                return i.id === button.dataset.itemId;
+            });
+
+        if (!item) {
+            return;
+        }
+
+
+        if (button.dataset.action === "remove") {
+
+            const openClaims = openClaimsFor(item.id);
+
+            const warning = openClaims
+                ? "\n\nIt has " + openClaims + " open claim(s). Reject them first if the owner should be told."
+                : "";
+
+            if (!confirm("Remove \"" + item.name + "\" permanently? This can't be undone." + warning)) {
+                return;
+            }
+
+        } else if (button.dataset.action === "donate") {
+
+            if (!confirm("Mark \"" + item.name + "\" as donated? Students won't see it anymore.")) {
+                return;
+            }
+        }
+
+
+        button.disabled = true;
+
+
+        try {
+
+            if (button.dataset.action === "remove") {
+                await removeItem(item.id);
+                await loadItemSecrets();
+            } else if (button.dataset.action === "donate") {
+                await setItemStatus(item.id, "donated");
+            } else if (button.dataset.action === "restore") {
+                await setItemStatus(item.id, "available");
+            }
+
+            // Redraws search, the home page, the map counts and this list.
+            await loadFoundItems();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Sorry, that didn't save. Please try again.");
+
+            button.disabled = false;
+        }
+
+    }
+);
 
 
 // ==========================================
@@ -2302,6 +2552,7 @@ onAuthStateChanged(auth, async function(user) {
         displayLostReports();
         displayClaims();
         displayPickups();
+        displayAllItems();
     }
 
 });

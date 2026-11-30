@@ -123,8 +123,16 @@ service cloud.firestore {
     match /items/{itemId} {
       allow read: if true;
       allow create, update: if isEmployee()
-        && !("privateDetails" in request.resource.data);
+        && !("privateDetails" in request.resource.data)
+        && hasSmallPhotoOrNone(request.resource.data);
       allow delete: if isEmployee();
+    }
+
+    // Photos are saved inside the item as text, and every visitor downloads
+    // them, so they must stay small (the website shrinks them before saving).
+    function hasSmallPhotoOrNone(item) {
+      return !("photo" in item)
+        || (item.photo is string && item.photo.size() <= 500000);
     }
 
     // Private details of found items (same document id as the item).
