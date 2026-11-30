@@ -24,16 +24,17 @@ Fields marked *(planned)* don't exist yet. The person in brackets adds them.
 |---|---|---|---|
 | `name` | text | `"Blue Hydro Flask"` | max 100 characters |
 | `category` | text | `"Electronics"` | one of: Electronics, Bags, Keys, Clothing, Accessories, Other |
-| `color` | text | `"Blue"` | |
+| `color` | text | `"Blue"` | from the form's color list (same list as the color filter) |
 | `location` | text | `"Rigby Hall"` | where it's being kept |
 | `foundAt` | timestamp | | when it was found; drives the time counter |
 | `description` | text | `"32oz bottle with dents"` | what the public can see |
 | `icon` | text | `"🥤"` | emoji shown when there's no photo |
 | `brand` | text | `"Hydro Flask"` | from the "Record Found Item" form; may be empty |
-| `photo` | text | `"data:image/jpeg;base64,…"` | *(planned, Trevor)* small photo shrunk in the browser (about 400 px wide) |
-| `status` | text | `"available"` | `available`, `picked_up` (set by Record Pickup) or `donated` *(planned, Trevor)*. A missing status means `available`. Claims are only accepted while it's `available`. |
+| `photo` | text | `"data:image/jpeg;base64,…"` | optional. Shrunk in the browser before saving (longest side 600 px, JPEG), see `js/admin-items.js`. The rules reject photos over 500,000 characters. |
+| `status` | text | `"available"` | `available` (set when the item is added), `picked_up` (set by Record Pickup) or `donated` (employee "Mark as donated", can be undone). A missing status means `available`. Search hides `picked_up` and `donated` items, and claims are only accepted while it's `available`. |
 
 **Read:** everyone · **Add / change / delete:** employees only.
+**Remove** (employee "All Items" list) deletes the item **and** its `itemSecrets` document in one batch.
 **Never** put private details here; the rules reject any item with a `privateDetails` field.
 
 ## `itemSecrets/{itemId}`: private details of found items
