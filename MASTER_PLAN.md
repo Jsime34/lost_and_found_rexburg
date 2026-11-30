@@ -11,8 +11,8 @@ For example, if someone lost a blue Hydro Flask water bottle, the employee enter
 
 **Live site:** https://rexburg-lost-and-found.web.app
 
-**Status:** Week 8 of 10 (final demo the week of Nov 30). 4 of the 7 promised features are done;
-**map, photos and removing items** are still missing (§R). This is a 101-level class project, so
+**Status:** Week 10 of 10 (final demo this week). 5 of the 7 promised features are done
+(Braden's map arrived Nov 18); **photos and removing items** are still missing (§R). This is a 101-level class project, so
 we use basic web technology (HTML, CSS, JavaScript) and Firebase.
 
 ---
@@ -90,7 +90,12 @@ If these aren't pushed by Fri Nov 20, Jaime takes them over on the weekend (Nov 
 - **Oct 26:** full-flow check postponed (approve/pickup didn't exist yet). New date: **Mon Nov 2**.
 - **Oct 28:** Jaime took over `time.js` from Braden. WS4 done: approve/reject, for a friend, pickups, pickup log (#8).
 - **Nov 11:** Evan: sort, brand in search, time counter on cards, hide picked-up items, photo on cards, shareable searches, possible matches for lost reports.
-- **Nov 18:** security fix: `escapeHtml()` now also escapes quotes, so text a student types (e.g. a friend's name) can't run as code in an employee's browser (#9). Removed a stray `public/styles.zip` backup.
+- **Nov 18:** security fix: `escapeHtml()` now also escapes quotes, so text a student types (e.g. a friend's name) can't run as code in an employee's browser (#9). Removed a stray `public/styles.zip` backup. Braden: map + real location (BYU-Idaho Lost and Found, Rigby Hall 144, 60-day hold). Trevor: hero photo. nginx container (#11).
+- **Nov 30:** review fixes:
+  - **Hero:** the hero `<div>` was never closed; an old duplicate `.hero-card` rule padded the photo; the photo was compressed from a 2.8 MB PNG to a 281 KB JPEG.
+  - **Header:** it fits the 6-button menu on laptops.
+  - **Leaflet:** loads with integrity hashes, and the map popup's button is found reliably.
+  - **Forms:** "Where did you lose it?" is a text box again (not just "Rigby Hall"); the employee form says "Kept at: Rigby Hall 144".
 
 **The code is one page.** `index.html` has sections that the nav buttons show and hide, and
 `script.js` holds the code. This replaced the earlier idea of separate HTML pages.
@@ -259,7 +264,7 @@ who took an item home. This app:
 | 1 | Search and filter by type, color, brand and location | Evan | ✅ Done (text, brand, category, color, location, sort) |
 | 2 | Employees can add and remove items | Trevor | 🟡 Adding works (with brand); **removing items to do (deadline Fri Nov 20)** |
 | 3 | Time counter: how long an item has been there, and days left before it's donated | Jaime (helpers) + Evan (cards) | ✅ Done |
-| 4 | Map of lost & found locations | Braden | 🔴 **To do (deadline Fri Nov 20)** |
+| 4 | Map of lost & found locations | Braden | ✅ Done (Rigby Hall 144 marker, location card, "See items here") |
 | 5 | Request an item for a friend | Jaime | ✅ Done |
 | 6 | Record of who picked the item up | Jaime | ✅ Done: Record Pickup + Pickup Log |
 | 7 | Post a picture of each item | Trevor | 🟡 Cards show photos; **adding a photo to an item to do (deadline Fri Nov 20)** |

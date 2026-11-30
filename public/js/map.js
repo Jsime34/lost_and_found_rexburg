@@ -45,15 +45,19 @@ export function initLocationMap(items, showItemsAtLocation) {
 
         marker.bindPopup(popup);
 
-        marker.on("popupopen", function() {
+        marker.on("popupopen", function(event) {
 
+            // Look inside THIS popup only (the location cards below the map
+            // have buttons with the same class).
             const button =
-                document.querySelector(".map-items-btn");
+                event.popup.getElement().querySelector(".map-items-btn");
 
             if (button) {
-                button.addEventListener("click", function() {
+                // onclick (not addEventListener) so reopening the popup
+                // doesn't add the same action twice.
+                button.onclick = function() {
                     showItemsAtLocation(location.name);
-                });
+                };
             }
         });
     });

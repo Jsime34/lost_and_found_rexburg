@@ -89,8 +89,9 @@ nav {
     flex-shrink: 0;
 }
 
-/* Medium screens: logo + sign-in on the first row, the menu on its own row */
-@media (max-width: 1150px) {
+/* Medium screens (most laptops): logo + sign-in on the first row, the menu on its own row.
+   1400px because the menu has 6 buttons now (Map was added). */
+@media (max-width: 1400px) {
 
     header {
         flex-wrap: wrap;
@@ -321,21 +322,9 @@ main {
     flex-wrap: wrap;
 }
 
-.hero-card {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
-}
-
 .big-icon {
     font-size: 3rem;
     margin-bottom: 10px;
-}
-
-.hero-card p {
-    color: #64748b;
-    margin-top: 8px;
 }
 
 
@@ -820,11 +809,6 @@ footer {
         align-items: flex-start;
     }
 
-    .hero {
-        grid-template-columns: 1fr;
-        padding: 35px;
-    }
-
     .hero h2 {
         font-size: 2.3rem;
     }
@@ -866,8 +850,8 @@ footer {
         text-align: left;
     }
 
-    .hero {
-        padding: 25px;
+    .hero-photo img {
+        height: 260px;
     }
 
     .form-container {
