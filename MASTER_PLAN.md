@@ -11,9 +11,10 @@ For example, if someone lost a blue Hydro Flask water bottle, the employee enter
 
 **Live site:** https://rexburg-lost-and-found.web.app
 
-**Status:** Week 10 of 10 (final demo this week). **All 7 promised features are built** (photos
-and removing items were added Nov 30). Left: clean the demo data, full-flow check, rehearse (§R, Jaime). This is a 101-level class project, so
-we use basic web technology (HTML, CSS, JavaScript) and Firebase.
+**Status:** Final demo week. **All 7 promised features are built and live**, and the live data
+is cleaned (9 items at Rigby Hall, 3 with photos). Left: full-flow check, rehearse the demo
+(§R, Jaime). This is a 101-level class project, so we use basic web technology (HTML, CSS,
+JavaScript) and Firebase.
 
 ---
 
@@ -49,9 +50,9 @@ If you are an AI agent working for one of the team members:
 
 ---
 
-## 0. Current state (as of Wed Nov 18, 2026)
+## 0. Current state (as of Mon Dec 7, 2026)
 
-**Working** (on the live site after the next `firebase deploy`):
+**Working** (all of it is on the live site):
 - **Home page:** intro, stats (unclaimed items, found this week, places with items), recent items
 - **Found Items:** search by text and brand, category / color / location filters, sort newest/oldest; filters are kept in the page address so searches can be shared. Each card shows the **time counter** ("In lost & found for 3 days · 27 days left before donation"). Picked-up and donated items are hidden.
 - **Report Lost Item:** students send a lost report
@@ -72,6 +73,8 @@ If you are an AI agent working for one of the team members:
 - **Map** (Braden): the BYU-Idaho Lost and Found in Rigby Hall 144, with hours, items there and "See items here".
 - **Photos** (Nov 30): employees can add a photo when recording an item; it's shrunk before saving.
 - **All Items** panel (Nov 30): employees see every item and can **Remove** it or **Mark as donated**.
+- **README** (Dec 7): what the app does, the live link, the features, how students and employees use it, privacy, and who built what.
+- **Privacy note** in the footer (Dec 7): what we store and who can see it.
 
 **Not built:** editing an item after it's saved (nice to have).
 
@@ -102,6 +105,8 @@ If you are an AI agent working for one of the team members:
   - color dropdown, `status: "available"` on new items
   - sample items dated a few days ago
 - **Nov 30:** employee accounts: `users` collection created for Jaime, Evan and Trevor (both of his Google accounts).
+- **Dec 2:** deployed; all 7 features checked on the live site.
+- **Dec 7:** live data cleaned: 6 sample items + 3 real-looking items with photos, all at Rigby Hall. Final README and footer privacy note.
 
 **The code is one page.** `index.html` has sections that the nav buttons show and hide, and
 `script.js` holds the code. This replaced the earlier idea of separate HTML pages.
@@ -112,10 +117,10 @@ If you are an AI agent working for one of the team members:
 
 | Person | Owns | Remaining focus |
 |---|---|---|
-| **Evan** | Search, item cards, lost reports, deploy setup | ✅ All tasks done. Help test, and help Trevor with photos if he asks |
-| **Trevor** | Employee item tools, photos, security rules | **Photos** and **remove items** (promised features), color dropdown, `status` on new items |
-| **Braden** | Design, locations, map | **Map** (promised feature) with the real locations, mobile fixes |
-| **Jaime** | Coordination, Firebase, login, claims & pickups | Coordination, user test, demo prep; takes over anything not done by Fri Nov 20 |
+| **Evan** | Search, item cards, lost reports, deploy setup | ✅ All tasks done. Full-flow check and demo |
+| **Trevor** | Employee item tools, photos, security rules | ✅ Built; photos and remove items finished by Jaime. Review the pickups rules; full-flow check and demo |
+| **Braden** | Design, locations, map | ✅ Map done. Sign in once for employee access; full-flow check and demo |
+| **Jaime** | Coordination, Firebase, login, claims & pickups | Full-flow check, demo script and rehearsal, GitHub/Firebase housekeeping |
 
 **Order that matters (weeks 8–10):**
 - **Fri Nov 20:** deadline for the map (Braden) and photos + remove items (Trevor). Not pushed by then → Jaime takes them over Nov 21–22.
@@ -201,7 +206,7 @@ If you are an AI agent working for one of the team members:
   - each desk gets a marker showing its hours and number of items
   - a "See items here" button opens Found Items filtered to that location
 - [x] Mobile fix: on short screens the claim popup can scroll, so its **Submit Claim** button stays reachable. Added `overflow-y: auto` to `.modal` in `styles.css`.
-- [ ] Check every section at phone width (375 px).
+- [x] Check every section at phone width (375 px). Checked by Jaime on Dec 7: nothing scrolls sideways. The logged-in employee panels get checked on phones in the full-flow check.
 - [ ] When this is done, help Evan or Trevor, whoever is behind. (WS4 is done.)
 
 **Others wait on you for:** the map and `locations.js`, for the demo. Not pushed by Fri Nov 20 → Jaime takes them over.
@@ -244,14 +249,17 @@ If you are an AI agent working for one of the team members:
 **Weeks 8–10**
 - [x] (human) Message Braden and Trevor about the Nov 20 deadline.
 - [x] Take over what wasn't pushed: photos and remove items (Nov 30).
-- [ ] Deploy (`firebase deploy` from `main`) so the review fixes, photos and remove items go live.
-- [ ] (human) Clean the live data: delete the 4 old-format items and the test claims, click **Add sample items** (6 items at Rigby Hall), then add 2–3 real-looking items **with photos**.
+- [x] Deploy (`firebase deploy` from `main`) so the review fixes, photos and remove items go live. (Dec 2)
+- [x] (human) Clean the live data: delete the 4 old-format items and the test claims, click **Add sample items** (6 items at Rigby Hall), then add 2–3 real-looking items **with photos**. (Dec 7: 9 items, 3 with photos. Before the demo, delete any leftover test claims in Claims to Review.)
 - [ ] (human) Full-flow check with the team on the live site (§5): employee adds an item with a photo → student finds it → requests it for a friend → employee approves → records the pickup → it shows in the pickup log and disappears from search.
-- [ ] Optional: a short privacy note in the footer (what we store: Google name and email, claims, pickups).
-- [ ] (human) Demo prep: write the demo script and rehearse once.
+- [x] Optional: a short privacy note in the footer (what we store: Google name and email, claims, pickups).
+- [x] Final `README.md`: what the app does, live link, features, how to use it, privacy, team.
+- [x] Demo script: written as a shared doc (Jaime shares the link): who presents each part, what to click and say, setup checklist, backup plan, Q&A.
+- [ ] (human) Rehearse once with the demo script, timed, and record that run as a backup video.
+- [ ] (human) Housekeeping: Braden's `users` document (after he signs in once); in Firebase Authentication, delete the unknown account and turn off email/password sign-up for new users.
 
-**Others wait on you for:** the deploy.
-**You wait on:** Braden (map) and Trevor (photos, remove items) until Fri Nov 20.
+**Others wait on you for:** a time for the full-flow check and the rehearsal.
+**You wait on:** nothing.
 
 ---
 
@@ -293,7 +301,7 @@ Everything here is free, with no credit card (Firebase **Spark** plan).
 | Look | **CSS**: `public/styles.css` |
 | Behavior | **JavaScript**: plain, loaded as a module (`<script type="module">`) so files can import each other |
 | Database | **Firebase Firestore**, protected by `firestore.rules` |
-| Login | **Firebase Authentication** (email + password), for employees only |
+| Login | **Firebase Authentication**: Google sign-in for students; employee accounts (email + password or Google) listed in the `users` collection |
 | Going live | **Firebase Hosting**, deployed with `firebase deploy` |
 | Container | **nginx** in Docker (`docker compose up --build` → http://localhost:8080): serves the same `public/` folder; an extra way to run the site, the live site stays on Firebase Hosting |
 | Map | **Leaflet + OpenStreetMap**, loaded from a link; no API key |
@@ -313,11 +321,11 @@ Full details, with every field and who can read or write it, are in
 | `items` | found items (public part) | everyone | employees |
 | `itemSecrets` | private details of each item | employees | employees |
 | `lostReports` | "Report Lost Item" form | employees | anyone can send one |
-| `claims` | "This Might Be Mine" popup | employees | anyone can send one |
-| `pickups` *(planned)* | who took an item home | employees | employees |
+| `claims` | "This Might Be Mine" popup | employees + the student who sent it | signed-in students send one; employees review |
+| `pickups` | who took an item home | employees | employees (can't be changed or deleted) |
 | `users` | employee list | own entry only | Firebase console only |
 
-- **Item status** *(planned)*: `available` → `picked_up`, or `donated` after the hold period.
+- **Item status:** `available` → `picked_up`, or `donated` after the hold period.
 - **Claim status:** `Pending` → `Approved` → `Picked up`, or `Rejected`.
 
 ## 3. Workstreams
@@ -377,9 +385,9 @@ Assumes a final demo the week of Nov 30, 2026. Adjust the dates to the course ca
 | 4 | Oct 19–23 | Features: color filter, brand, Google sign-in + My Requests | ✅ Done (map, photos, edit/remove still open) |
 | 5 | Oct 26–30 | WS4 done (for a friend, approve/reject, pickups, pickup log) + `time.js` | ✅ Done |
 | 6–7 | Nov 2–13 | Evan: sort, brand, time counter on cards, hide picked-up items, shareable searches, possible matches | ✅ Done (map, photos, remove items still open) |
-| 8 | Nov 16–20 | Security fix + deploy. **Fri Nov 20: deadline for map, photos, remove items** | 👉 **We are here** |
-| 9 | Nov 21–27 | Nov 21–22: take over anything missing. **Mon–Tue Nov 23–24: full-flow check** (employee adds an item with a photo → student finds it → requests it for a friend → employee approves → friend picks it up → it shows in the pickup log and disappears from search) **+ mini user test** with 3 friends on phones. Wed Nov 25: fix the top problems. (Thanksgiving) | |
-| 10 | Nov 28 – Dec 4 | **Sat Nov 28: feature freeze.** Clean the live data, write the demo script, rehearse. Final demo | |
+| 8 | Nov 16–20 | Security fix + deploy. **Fri Nov 20: deadline for map, photos, remove items** | ✅ Done (photos and remove items finished Nov 30) |
+| 9 | Nov 21–27 | Nov 21–22: take over anything missing. **Mon–Tue Nov 23–24: full-flow check** (employee adds an item with a photo → student finds it → requests it for a friend → employee approves → friend picks it up → it shows in the pickup log and disappears from search) **+ mini user test** with 3 friends on phones. Wed Nov 25: fix the top problems. (Thanksgiving) | ✅ Review fixes, photos, remove items (Nov 30). Full-flow check moved to week 10 |
+| 10 | Nov 28 – Dec 4 | **Sat Nov 28: feature freeze.** Clean the live data, write the demo script, rehearse. Final demo | 👉 **We are here.** Deployed, data cleaned, README + demo script done. Left: full-flow check, rehearsal |
 
 **Weekly routine:** short written check-ins Mon/Wed/Fri (done / next / blocked), one 30-minute
 call a week to try the live site together, and pull request reviews within 24 hours.
